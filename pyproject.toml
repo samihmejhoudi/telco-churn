@@ -40,3 +40,11 @@ extend-select = ["I"]  # Add import sorting
 known-first-party = ["telco_churn"]
 force-sort-within-sections = true
 
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.3",
+]
+
