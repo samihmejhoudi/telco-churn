@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 
 import pandas as pd
-
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -25,14 +24,16 @@ y = df["Churn"].map({"No": 0, "Yes": 1})
 
 # 4. Split into train, validation and test (60 / 20 / 20, stratified)
 X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y,
+    X,
+    y,
     test_size=0.40,
     random_state=SEED,
     stratify=y,
 )
 
 X_val, X_test, y_val, y_test = train_test_split(
-    X_temp, y_temp,
+    X_temp,
+    y_temp,
     test_size=0.50,
     random_state=SEED,
     stratify=y_temp,
@@ -65,12 +66,14 @@ print("\nConfusion Matrix:")
 print(confusion_matrix(y_val, y_val_pred, labels=[0, 1]))
 
 print("\nClassification Report:")
-print(classification_report(
-    y_val,
-    y_val_pred,
-    labels=[0, 1],
-    target_names=["No Churn", "Churn"],
-))
+print(
+    classification_report(
+        y_val,
+        y_val_pred,
+        labels=[0, 1],
+        target_names=["No Churn", "Churn"],
+    )
+)
 
 # 8. Train Dummy Classifier (fitted on the TRAINING set)
 dummy = DummyClassifier(strategy="most_frequent")
@@ -109,4 +112,3 @@ out = Path("reports/first_model_results.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(results, indent=2), encoding="utf-8")
 print("\nResults saved to", out)
-

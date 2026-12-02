@@ -1,6 +1,6 @@
-﻿import json
-import time
+import json
 from pathlib import Path
+import time
 
 import pandas as pd
 from sklearn.dummy import DummyClassifier
@@ -22,9 +22,7 @@ SIMPLICITY_ORDER = ["logistic_regression", "decision_tree", "random_forest"]
 df = pd.read_csv("data/raw/telco.csv")
 df["target"] = df["Churn"].map({"No": 0, "Yes": 1})
 
-train_df, rest_df = train_test_split(
-    df, test_size=0.40, stratify=df["target"], random_state=SEED
-)
+train_df, rest_df = train_test_split(df, test_size=0.40, stratify=df["target"], random_state=SEED)
 valid_df, test_df = train_test_split(
     rest_df, test_size=0.50, stratify=rest_df["target"], random_state=SEED
 )  # test_df is NOT used in this script
@@ -49,12 +47,16 @@ for name, (cls, params) in candidates.items():
     pipe.fit(X_train, y_train)
     fit_seconds = time.perf_counter() - start
     metrics = evaluate_model(pipe, X_valid, y_valid)
-    results.append({"model": name, "params": params,
-                    "fit_seconds": round(fit_seconds, 3), **metrics})
+    results.append(
+        {"model": name, "params": params, "fit_seconds": round(fit_seconds, 3), **metrics}
+    )
 
 table = pd.DataFrame(results)
-print(table[["model", "average_precision", "precision", "recall", "f1",
-             "accuracy", "fit_seconds"]].round(3).to_string(index=False))
+print(
+    table[["model", "average_precision", "precision", "recall", "f1", "accuracy", "fit_seconds"]]
+    .round(3)
+    .to_string(index=False)
+)
 for r in results:
     print(r["model"], "confusion matrix [[TN, FP], [FN, TP]]:", r["confusion_matrix"])
 
@@ -64,8 +66,16 @@ learned = [r for r in results if r["model"] != "majority_baseline"]
 best_score = max(r[PRIMARY_METRIC] for r in learned)
 close = [r["model"] for r in learned if best_score - r[PRIMARY_METRIC] <= TIE_MARGIN]
 selected = min(close, key=SIMPLICITY_ORDER.index)
-print("\nSelected model:", selected, "| best", PRIMARY_METRIC, "=", round(best_score, 4),
-      "| within tie margin:", close)
+print(
+    "\nSelected model:",
+    selected,
+    "| best",
+    PRIMARY_METRIC,
+    "=",
+    round(best_score, 4),
+    "| within tie margin:",
+    close,
+)
 
 record = {
     "seed": SEED,
@@ -76,7 +86,7 @@ record = {
     "selection_rule": {
         "primary_metric": PRIMARY_METRIC,
         "why": "Churners are the minority class; average precision uses the positive-class "
-               "scores and does not depend on one threshold or on the majority class.",
+        "scores and does not depend on one threshold or on the majority class.",
         "tie_margin": TIE_MARGIN,
         "tie_break": "choose the simpler model; order: " + ", ".join(SIMPLICITY_ORDER),
     },

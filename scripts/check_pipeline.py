@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix
 from sklearn.model_selection import train_test_split
@@ -10,9 +10,7 @@ SEED = 42
 df = pd.read_csv("data/raw/telco.csv")
 df["target"] = df["Churn"].map({"No": 0, "Yes": 1})
 
-train_df, rest_df = train_test_split(
-    df, test_size=0.40, stratify=df["target"], random_state=SEED
-)
+train_df, rest_df = train_test_split(df, test_size=0.40, stratify=df["target"], random_state=SEED)
 valid_df, test_df = train_test_split(
     rest_df, test_size=0.50, stratify=rest_df["target"], random_state=SEED
 )
@@ -23,8 +21,8 @@ X_valid, y_valid = parse_features(valid_df), valid_df["target"]
 print("Missing TotalCharges after parsing (train):", int(X_train["TotalCharges"].isna().sum()))
 
 pipe = build_pipeline(LogisticRegression(max_iter=1000))
-pipe.fit(X_train, y_train)          # one call trains preprocessing + classifier
-pred = pipe.predict(X_valid)        # raw six columns, no manual encoding
+pipe.fit(X_train, y_train)  # one call trains preprocessing + classifier
+pred = pipe.predict(X_valid)  # raw six columns, no manual encoding
 
 print("Positive class: Churn = Yes (1). Matrix rows = true, columns = predicted")
 print("Accuracy:", accuracy_score(y_valid, pred))
