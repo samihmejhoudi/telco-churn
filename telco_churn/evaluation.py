@@ -1,4 +1,4 @@
-﻿from sklearn.metrics import (
+from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
     confusion_matrix,

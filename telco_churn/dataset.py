@@ -1,7 +1,7 @@
-from pathlib import Path
-from datetime import datetime, timezone
-from importlib.metadata import version
+from datetime import UTC, datetime
 import hashlib
+from importlib.metadata import version
+from pathlib import Path
 import platform
 import sys
 
@@ -24,7 +24,7 @@ def build_report(source, target="Churn", id_col="customerID") -> dict:
     props = df[target].value_counts(normalize=True, dropna=False)
 
     return {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "source": {
             "path": str(source),
             "size_bytes": source.stat().st_size,
