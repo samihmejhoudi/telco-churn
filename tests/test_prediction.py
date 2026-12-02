@@ -1,13 +1,11 @@
-﻿import numpy as np
+import numpy as np
 
 from telco_churn.pipeline import parse_features
 
 UNSEEN_PAYMENT = "Crypto wallet"
 
 
-def test_missing_number_and_unknown_category_still_predict(
-    fitted_pipeline, sample_features
-):
+def test_missing_number_and_unknown_category_still_predict(fitted_pipeline, sample_features):
     assert UNSEEN_PAYMENT not in set(sample_features["PaymentMethod"])  # truly unseen
 
     varied = sample_features.copy()

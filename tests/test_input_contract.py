@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from telco_churn.pipeline import parse_features
 

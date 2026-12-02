@@ -1,10 +1,10 @@
-﻿import json
+from datetime import UTC, datetime
+from importlib.metadata import version
+import json
+from pathlib import Path
 import platform
 import subprocess
 import sys
-from datetime import datetime, timezone
-from importlib.metadata import version
-from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -40,7 +40,7 @@ def git_commit():
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
         ).strip()
-    except Exception:
+    except (OSError, subprocess.CalledProcessError):
         return None
 
 
@@ -52,9 +52,7 @@ params = next(r["params"] for r in comparison["results"] if r["model"] == name)
 # 2. Same split and seed as before
 df = pd.read_csv(SOURCE)
 df["target"] = df["Churn"].map({"No": 0, "Yes": 1})
-train_df, rest_df = train_test_split(
-    df, test_size=0.40, stratify=df["target"], random_state=SEED
-)
+train_df, rest_df = train_test_split(df, test_size=0.40, stratify=df["target"], random_state=SEED)
 valid_df, test_df = train_test_split(
     rest_df, test_size=0.50, stratify=rest_df["target"], random_state=SEED
 )
@@ -81,18 +79,20 @@ scores = pipe.predict_proba(parse_features(sample_raw))[:, list(pipe.classes_).i
 
 # 6. Customer allocation
 (MODELS / "split_allocation.json").write_text(
-    json.dumps({
-        "seed": SEED,
-        "train": train_df["customerID"].tolist(),
-        "validation": valid_df["customerID"].tolist(),
-        "test": test_df["customerID"].tolist(),
-    }),
+    json.dumps(
+        {
+            "seed": SEED,
+            "train": train_df["customerID"].tolist(),
+            "validation": valid_df["customerID"].tolist(),
+            "test": test_df["customerID"].tolist(),
+        }
+    ),
     encoding="utf-8",
 )
 
 # 7. Metadata record
 metadata = {
-    "created_utc": datetime.now(timezone.utc).isoformat(),
+    "created_utc": datetime.now(UTC).isoformat(),
     "source": {"path": str(SOURCE), "sha256": sha256_of_file(SOURCE)},
     "seed": SEED,
     "split": {

@@ -1,7 +1,6 @@
-﻿import json
+from pathlib import Path
 import subprocess
 import sys
-from pathlib import Path
 
 import matplotlib
 
@@ -9,7 +8,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import mlflow
 import mlflow.data
-import mlflow.sklearn
 import mlflow.sklearn
 import pandas as pd
 from sklearn.dummy import DummyClassifier
@@ -42,7 +40,7 @@ def git_output(*args):
         return subprocess.check_output(
             ["git", *args], text=True, stderr=subprocess.DEVNULL
         ).strip()
-    except Exception:
+    except (OSError, subprocess.CalledProcessError):
         return None
 
 
@@ -65,17 +63,23 @@ def main(name):
     mlflow.set_experiment("telco-churn-tp03")
 
     with mlflow.start_run(run_name=name) as run:
-        mlflow.log_params({
-            "model_type": cls.__name__,
-            "split_seed": SEED,
-            "threshold": THRESHOLD,
-            **params,
-        })
-        mlflow.set_tags({
-            "git_commit": git_output("rev-parse", "HEAD"),
-            "git_uncommitted_changes": str(bool(git_output("status", "--porcelain", "--untracked-files=no"))),
-            "data_sha256": sha256_of_file(SOURCE),
-        })
+        mlflow.log_params(
+            {
+                "model_type": cls.__name__,
+                "split_seed": SEED,
+                "threshold": THRESHOLD,
+                **params,
+            }
+        )
+        mlflow.set_tags(
+            {
+                "git_commit": git_output("rev-parse", "HEAD"),
+                "git_uncommitted_changes": str(
+                    bool(git_output("status", "--porcelain", "--untracked-files=no"))
+                ),
+                "data_sha256": sha256_of_file(SOURCE),
+            }
+        )
 
         # Dataset records: describe the data used (they do not store the full DataFrame)
         cols = FEATURES + ["Churn"]
@@ -92,14 +96,22 @@ def main(name):
         pipe.fit(X_train, y_train)  # training set only
 
         m = evaluate_model(pipe, X_valid, y_valid)  # validation only
-        mlflow.log_metrics({
-            "val_average_precision": m["average_precision"],
-            "val_precision": m["precision"],
-            "val_recall": m["recall"],
-            "val_f1": m["f1"],
-        })
-        print("Validation:", {k: round(v, 4) for k, v in m.items() if k in ("average_precision", "precision", "recall", "f1")})
-
+        mlflow.log_metrics(
+            {
+                "val_average_precision": m["average_precision"],
+                "val_precision": m["precision"],
+                "val_recall": m["recall"],
+                "val_f1": m["f1"],
+            }
+        )
+        print(
+            "Validation:",
+            {
+                k: round(v, 4)
+                for k, v in m.items()
+                if k in ("average_precision", "precision", "recall", "f1")
+            },
+        )
 
         # Artifact 1: validation confusion matrix (rows = true, columns = predicted)
         cm = m["confusion_matrix"]
@@ -129,7 +141,11 @@ def main(name):
             "split": {
                 "scheme": "stratified 60/20/20",
                 "seed": SEED,
-                "sizes": {"train": len(train_df), "validation": len(valid_df), "test": len(test_df)},
+                "sizes": {
+                    "train": len(train_df),
+                    "validation": len(valid_df),
+                    "test": len(test_df),
+                },
                 "allocation_reference": "models/split_allocation.json",
             },
             "evaluation": {
@@ -140,7 +156,9 @@ def main(name):
             },
             "data_sha256": sha256_of_file(SOURCE),
             "git_commit": git_output("rev-parse", "HEAD"),
-            "git_uncommitted_changes": bool(git_output("status", "--porcelain", "--untracked-files=no")),
+            "git_uncommitted_changes": bool(
+                git_output("status", "--porcelain", "--untracked-files=no")
+            ),
         }
         mlflow.log_dict(provenance, "provenance.json")
 
@@ -165,9 +183,3 @@ def main(name):
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "logistic_regression")
-
-
-
-
-
-

@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 import joblib
@@ -14,14 +14,18 @@ evidence = {}
 df = pd.read_csv("data/raw/telco.csv")
 df["target"] = df["Churn"].map({"No": 0, "Yes": 1})
 train_df, rest_df = train_test_split(df, test_size=0.40, stratify=df["target"], random_state=SEED)
-valid_df, test_df = train_test_split(rest_df, test_size=0.50, stratify=rest_df["target"], random_state=SEED)
+valid_df, test_df = train_test_split(
+    rest_df, test_size=0.50, stratify=rest_df["target"], random_state=SEED
+)
 pipe = joblib.load("models/pipeline.joblib")
 pos = list(pipe.classes_).index(1)
 
 # 1. No customer ID overlap across the three sets
-ids = {"train": set(train_df["customerID"]),
-       "validation": set(valid_df["customerID"]),
-       "test": set(test_df["customerID"])}
+ids = {
+    "train": set(train_df["customerID"]),
+    "validation": set(valid_df["customerID"]),
+    "test": set(test_df["customerID"]),
+}
 assert not (ids["train"] & ids["validation"])
 assert not (ids["train"] & ids["test"])
 assert not (ids["validation"] & ids["test"])
@@ -37,8 +41,11 @@ full_medians = parse_features(df)[cols].median().values
 assert np.allclose(learned, train_medians)
 print("2. Learned medians:        ", learned.tolist())
 print("   Training-only medians:  ", train_medians.tolist(), "-> match: OK")
-print("   Full-dataset medians:   ", full_medians.tolist(),
-      "(differ from learned)" if not np.allclose(learned, full_medians) else "(same here by chance)")
+print(
+    "   Full-dataset medians:   ",
+    full_medians.tolist(),
+    "(differ from learned)" if not np.allclose(learned, full_medians) else "(same here by chance)",
+)
 evidence["imputer_statistics"] = {
     "learned": learned.tolist(),
     "training_medians": train_medians.tolist(),
@@ -61,8 +68,11 @@ print("4a. Missing TotalCharges -> imputed, score:", round(p_missing, 4))
 row = parse_features(valid_df.head(1)).copy()
 row["Contract"] = "Three year"
 p_unseen = float(pipe.predict_proba(row)[0, pos])
-print("4b. Unseen Contract value -> still predicts, score:", round(p_unseen, 4),
-      "(handled, but not proof the prediction is reliable)")
+print(
+    "4b. Unseen Contract value -> still predicts, score:",
+    round(p_unseen, 4),
+    "(handled, but not proof the prediction is reliable)",
+)
 evidence["policy_checks"] = {"missing_numeric_score": p_missing, "unseen_category_score": p_unseen}
 
 # 5. Missing required feature fails visibly
@@ -72,7 +82,7 @@ try:
     raise SystemExit("5. FAILED: prediction succeeded without Contract")
 except SystemExit:
     raise
-except Exception as exc:
+except Exception as exc:  # noqa: BLE001 - the check records whatever error type is raised
     print("5. Missing Contract column -> visible error:", type(exc).__name__)
     evidence["missing_feature_error"] = type(exc).__name__
 
@@ -84,7 +94,7 @@ try:
     raise SystemExit("5b. FAILED: malformed text was accepted")
 except SystemExit:
     raise
-except Exception as exc:
+except Exception as exc:  # noqa: BLE001 - the check records whatever error type is raised
     print("5b. Malformed TotalCharges text -> visible error:", type(exc).__name__)
     evidence["malformed_text_error"] = type(exc).__name__
 
@@ -92,5 +102,7 @@ except Exception as exc:
 evidence["reload_check"] = "see scripts/predict_check.py"
 
 Path("reports").mkdir(exist_ok=True)
-Path("reports/reliability_checks.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+Path("reports/reliability_checks.json").write_text(
+    json.dumps(evidence, indent=2), encoding="utf-8"
+)
 print("\nSaved reports/reliability_checks.json")

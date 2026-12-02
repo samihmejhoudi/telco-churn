@@ -1,4 +1,4 @@
-﻿import pandas as pd
+import pandas as pd
 import pytest
 from sklearn.linear_model import LogisticRegression
 

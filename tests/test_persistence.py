@@ -1,4 +1,4 @@
-﻿import joblib
+import joblib
 import numpy as np
 
 from telco_churn.pipeline import parse_features
