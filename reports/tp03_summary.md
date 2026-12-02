@@ -4,6 +4,8 @@
 
 Screenshot: `evidence/tp03/compare_metrics.png`
 
+![Candidate comparison](../evidence/tp03/compare_metrics.png)
+
 | Run ID | Candidate / changed setting | Val AP | Val recall | Val F1 | Decision |
 |---|---|---:|---:|---:|---|
 | 29eec016be0c40f2af28e2d39c451c02 | majority_baseline | 0.2654 | 0.0000 | 0.0000 | reference only |
@@ -19,9 +21,15 @@ I selected random forest using the rule fixed in TP02: highest validation averag
 
 `evidence/tp03/selected_run_1.png` and `evidence/tp03/selected_run_2.png` (parameters, validation metrics, logged model, tags, training and validation dataset records: `telco_train` digest 6834438a with context training, `telco_validation` digest 4fb2e5e6 with context validation).
 
+![Selected run, top](../evidence/tp03/selected_run_1.png)
+
+![Selected run, bottom](../evidence/tp03/selected_run_2.png)
+
 ## 4. Registry screenshot
 
 `evidence/tp03/registry.png` (`telco-churn`, version 1, alias `candidate`).
+
+![Registry](../evidence/tp03/registry.png)
 
 ## 5. Identifiers
 
