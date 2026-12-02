@@ -12,8 +12,11 @@ their account and service information?
 
 - **TP01 (done):** reproducible project, data identification, inspection report,
   environment recreation evidence, Git workflow.
-- **TP02 (done):** preprocessing and training pipelines, built inside this same
-  project (fitted pipelines will be saved in `models/`).
+- **TP02 (done):** preprocessing and training pipelines, model comparison, fitted
+  pipeline saved in `models/`, reliability checks.
+- **TP03 (done):** experiment tracking with MLflow: tracked runs, candidate
+  comparison, registered model `telco-churn` with alias `candidate`, fresh-process
+  reload. Summary in `reports/tp03_summary.md`.
 
 ## Setup
 
@@ -136,6 +139,10 @@ files are for TP02.
 | `evidence/tp01/` | Recreation evidence | TP01 |
 | `telco_churn/modeling/` or pipeline code | Training and prediction code | TP02 |
 | `models/` | Saved fitted pipelines | TP02 |
+| `scripts/train_tracked.py` | One tracked MLflow run per candidate | TP03 |
+| `scripts/predict_mlflow.py` | Load `models:/telco-churn@candidate`, no fit | TP03 |
+| `reports/tp03_summary.md` | Comparison, identifiers, restart evidence | TP03 |
+| `evidence/tp03/` | Screenshots (comparison, selected run, registry) | TP03 |
 
 ## Template
 
@@ -198,6 +205,7 @@ unseen category policy, missing column fails visibly). Reload agreement is check
   between them does not prove one algorithm is better.
 - The test set has not been used. A final test evaluation is still to be done.
 - Data come from one customer snapshot, not an event history.
+
 ## TP03: experiment tracking with MLflow
 
 Tracking data are local to this project and machine: `mlflow.db` (runs, parameters, metrics, tags, registry) and `mlartifacts/` (model files, confusion matrix, provenance JSON). Both are ignored by Git.
